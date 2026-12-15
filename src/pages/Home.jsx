@@ -144,6 +144,17 @@ const Home = () => {
                     </p>
                 </div>
 
+                <article className="mb-10 rounded-3xl border border-gray-100 bg-white p-6 shadow-sm sm:p-8">
+                    <p className="text-sm font-bold uppercase tracking-widest text-secondary">Service Civique · Sama Radio</p>
+                    <h3 className="mt-2 text-2xl font-black text-primary">Les volontaires d’ADEMI au micro de Sama Radio</h3>
+                    <p className="mt-3 max-w-2xl text-gray-700">
+                        Les volontaires présentent les sujets qu’ils ont étudiés et racontent comment ils ont essayé de rendre les droits et les démarches du quotidien plus faciles à comprendre.
+                    </p>
+                    <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3">
+                        <a className="rounded-xl bg-primary px-4 py-2 font-bold text-white" href="/nos-droits-sama-radio.html">Lire l’article</a>
+                        <a className="px-1 py-2 font-bold text-primary underline" href="https://www.sama-radio.com/nos-droits-notre-quotidien">Voir l’émission complète</a>
+                    </div>
+                </article>
                 <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-10">
                     {news.map((item) => (
                         <div key={item.id} className="group bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 flex flex-col">
