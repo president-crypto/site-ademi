@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { MessageSquare, X, Send, User, Bot, Calendar, ExternalLink } from 'lucide-react';
 import { getOpenRouterResponse } from '../services/openrouter';
-import { getGeminiResponse } from '../services/gemini';
+import { getRegistrationRoute } from '../services/registration';
 
 const BabaAssistant = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -122,7 +122,18 @@ const BabaAssistant = () => {
         let localLink = null;
         let localLinkText = null;
 
-        for (const item of knowledgeBase) {
+        const registrationRoute = getRegistrationRoute(userMessageText);
+        if (registrationRoute === '/contact') {
+            localResponse = "Pour participer à un atelier, indiquez à l’équipe ADEMI celui qui vous intéresse. Elle vous confirmera les prochaines dates, les places disponibles et la façon de vous inscrire.";
+            localLink = '/contact';
+            localLinkText = "Contacter l’équipe ADEMI";
+        } else if (registrationRoute === '/formations') {
+            localResponse = "Pour vous inscrire à une formation affichée, ouvrez la page Formations, choisissez la formation, puis cliquez sur « S’inscrire à cette formation ».";
+            localLink = '/formations';
+            localLinkText = "Voir les formations";
+        }
+
+        for (const item of localResponse ? [] : knowledgeBase) {
             if (item.keywords.some(k => currentInputLower.includes(k))) {
                 localResponse = item.response;
                 localLink = item.link || null;
@@ -146,17 +157,10 @@ const BabaAssistant = () => {
             return;
         }
 
-        // Step 2: Question not in knowledge base — try OpenRouter first, then Gemini as fallback
+        // Step 2: Question not in knowledge base — use the server-side OpenRouter proxy
         try {
-            let botResponseText;
-            try {
-                // Primary: OpenRouter (Llama 3.1 - gratuit)
-                botResponseText = await getOpenRouterResponse(userMessageText, knowledgeBase);
-            } catch (openRouterError) {
-                console.warn("OpenRouter indisponible, bascule sur Gemini:", openRouterError.message);
-                // Fallback: Gemini
-                botResponseText = await getGeminiResponse(userMessageText, knowledgeBase);
-            }
+            const botResponseText = await getOpenRouterResponse(userMessageText);
+
             const botMessage = {
                 id: messages.length + 2,
                 type: 'bot',
@@ -171,7 +175,7 @@ const BabaAssistant = () => {
             const botMessage = {
                 id: messages.length + 2,
                 type: 'bot',
-                text: "Je rencontre une difficulté technique momentanée. N'hésitez pas à contacter directement notre équipe qui sera ravie de vous aider !",
+                text: "Je ne peux pas confirmer cette information ici. L’équipe ADEMI peut vous répondre via la page Contact.",
                 link: '/contact',
                 linkText: "Contacter l'équipe ADEMI",
                 time: getSafeTime()

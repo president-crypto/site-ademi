@@ -34,7 +34,7 @@ jobs:
 
             const openrouterFile = 'public/api/openrouter.php';
             let openrouterContent = fs.readFileSync(openrouterFile, 'utf8');
-            openrouterContent = openrouterContent.replace('%%OPENROUTER_API_KEY%%', process.env.VITE_OPENROUTER_API_KEY);
+            openrouterContent = openrouterContent.replace('%%OPENROUTER_API_KEY%%', (process.env.OPENROUTER_API_KEY || ''));
             fs.writeFileSync(openrouterFile, openrouterContent, 'utf8');
 
             const sendEmailFile = 'public/api/send_email.php';
@@ -44,15 +44,13 @@ jobs:
           "
         env:
           VITE_ANTHROPIC_API_KEY: ${{ secrets.VITE_ANTHROPIC_API_KEY }}
-          VITE_OPENROUTER_API_KEY: ${{ secrets.VITE_OPENROUTER_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
 
       - name: 🏗️ Build Project
         run: npm run build
         env:
-          VITE_GEMINI_API_KEY: ${{ secrets.VITE_GEMINI_API_KEY }}
           VITE_ANTHROPIC_API_KEY: ${{ secrets.VITE_ANTHROPIC_API_KEY }}
-          VITE_OPENROUTER_API_KEY: ${{ secrets.VITE_OPENROUTER_API_KEY }}
 
       - name: 🔑 Setup SSH key
         run: |
